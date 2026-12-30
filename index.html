@@ -22,6 +22,7 @@ button.go{background:var(--hot);border-color:var(--hot);color:#1d1a4d;text-align
 #splash{position:fixed;inset:0;z-index:20;background:#15133a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}#splash img{width:min(300px,75vw,45vh);border-radius:50%}#splash h1{color:#ffb000;font-size:42px;margin:16px 0 4px}
 .cert{text-align:center;border:6px double var(--hot);border-radius:14px;padding:16px;background:var(--card)}.cert img{width:90px;border-radius:50%}input{width:100%;padding:14px;font:inherit;border-radius:14px;border:2px solid var(--line)}
 .yt{display:block;text-align:center;background:#c4001a;color:#fff;font-weight:800;text-decoration:none;padding:15px;border-radius:14px}
+.clock{font-size:40px;font-weight:800;text-align:center;margin:4px 0}.row{display:flex;justify-content:space-between;font-weight:700}
 footer{text-align:center;opacity:.75;margin-top:24px}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -161,6 +162,20 @@ function home(){
 }
 let timer;
 function play(k){
+  clearInterval(timer);app.innerHTML='';brand();
+  add('h2',k);
+  const inp=add('input','');inp.placeholder='अपना निकनेम लिखिए';inp.maxLength=20;
+  try{inp.value=localStorage.getItem('nick')||''}catch(e){}
+  add('p','आपका निकनेम और विषय ऐप बनाने वाले को भेजा जाएगा।');
+  add('button','क्विज़ शुरू करें','go').onclick=()=>{
+    const n=inp.value.trim();if(!n){inp.focus();return}
+    try{localStorage.setItem('nick',n)}catch(e){}
+    fetch('https://ntfy.sh/science-yoddha-ea90783a854b',{method:'POST',body:n+' ने '+k+' क्विज़ शुरू किया'}).catch(()=>{});
+    startQuiz(k);
+  };
+  add('button','वापस').onclick=home;
+}
+function startQuiz(k){
   const set=mix([...B[k]]).slice(0,100),N=set.length;let n=0,score=0,clock;
   const stop=Date.now()+600000;
   const tick=()=>{const t=Math.max(0,Math.ceil((stop-Date.now())/1000));clock.textContent='⏱ बचा समय '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(!t)end()};
@@ -168,15 +183,11 @@ function play(k){
     app.innerHTML='';brand();
     const [q,ans,...w]=set[n];
     add('button','← विषय बदलें').onclick=()=>{clearInterval(timer);home()};
-    add('p',k+'  |  सवाल '+(n+1)+'/'+N+'  |  सही: '+score);
-    clock=add('p','');tick();
+    add('p',k);
+    clock=add('p','','clock');tick();
+    add('div','','row').innerHTML='<span>कुल सवाल: '+N+'</span><span>हल किए: '+n+'</span>';
     add('h2',q);
-    const bs=mix([ans,...w]).map(o=>{const b=add('button',o);b.onclick=()=>done(o,b);return b});
-    function done(o,b){
-      bs.forEach(x=>{x.disabled=true;if(x.textContent===ans){x.className='ok';x.textContent='✓ '+ans}});
-      if(o===ans)score++;else if(b){b.className='no';b.textContent='✗ '+o}
-      add('button',n<N-1?'अगला सवाल':'नतीजा देखें','go').onclick=()=>{++n<N?ask():end()};
-    }
+    mix([ans,...w]).forEach(o=>add('button',o).onclick=()=>{if(o===ans)score++;++n<N?ask():end()});
   };
   const end=()=>{
     clearInterval(timer);

@@ -170,7 +170,7 @@ function play(k){
   add('button','क्विज़ शुरू करें','go').onclick=()=>{
     const n=inp.value.trim();if(!n){inp.focus();return}
     try{localStorage.setItem('nick',n)}catch(e){}
-    fetch('https://ntfy.sh/science-yoddha-ea90783a854b',{method:'POST',body:n+' ने '+k+' क्विज़ शुरू किया'}).catch(()=>{});
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSdA0E2q7t1rv-VdbVAqJVjOaQaYeFkfob0sy0guJ_Ftn70Kfg/formResponse',{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.800727707':n+' ने '+k+' क्विज़ शुरू किया'})}).catch(()=>{});
     startQuiz(k);
   };
   add('button','वापस').onclick=home;

@@ -164,6 +164,10 @@ let timer;
 function play(k){
   clearInterval(timer);app.innerHTML='';brand();
   add('h2',k);
+  const key='tries:'+k,day=new Date().toLocaleDateString('en-CA');
+  let used=0;try{const v=(localStorage.getItem(key)||'').split('|');if(v[0]===day)used=+v[1]||0}catch(e){}
+  if(used>=3){add('p','आज के 3 मौके पूरे हो गए। इस विषय में कल फिर कोशिश कीजिए।');add('button','वापस','go').onclick=home;return}
+  add('p','आज बचे मौके: '+(3-used));
   const inp=add('input','');inp.placeholder='अपना निकनेम लिखिए';inp.maxLength=20;
   try{inp.value=localStorage.getItem('nick')||''}catch(e){}
   add('p','आपका निकनेम और विषय ऐप बनाने वाले को भेजा जाएगा।');
@@ -171,6 +175,7 @@ function play(k){
     const n=inp.value.trim();if(!n){inp.focus();return}
     try{localStorage.setItem('nick',n)}catch(e){}
     fetch('https://docs.google.com/forms/d/e/1FAIpQLSdA0E2q7t1rv-VdbVAqJVjOaQaYeFkfob0sy0guJ_Ftn70Kfg/formResponse',{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.800727707':n+' ने '+k+' क्विज़ शुरू किया'})}).catch(()=>{});
+    try{localStorage.setItem(key,day+'|'+(used+1))}catch(e){}
     startQuiz(k);
   };
   add('button','वापस').onclick=home;
